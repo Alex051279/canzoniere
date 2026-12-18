@@ -72,6 +72,25 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 190px}
 .del{color:var(--acc);border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);font-size:15px;box-shadow:0 6px 20px #0005}
 .legal{font-size:13px;color:var(--mut);margin-top:22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:42px;padding:0 14px;font-weight:600;font-size:15px}
+.pill[aria-pressed=true]{background:var(--acc2);color:var(--bg);border-color:var(--acc2)}
+.badge{display:inline-flex;align-items:center;min-height:30px;background:#1f8a4c;color:#fff;border-radius:999px;padding:0 12px;font-size:14px;font-weight:700}
+.playing #meta{display:none}
+.rsn{display:grid;gap:6px;margin-top:10px}.rsn label{display:flex;gap:12px;align-items:center;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px}.rsn input{width:22px;height:22px;accent-color:var(--acc)}
+.snip{display:block;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut);white-space:pre-wrap;margin-top:4px}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.adm{margin-top:22px;display:grid;gap:8px}
+#chPop{position:fixed;inset:0;z-index:40;background:#0007;display:flex;align-items:center;justify-content:center}
+#chPop div{background:var(--card);border-radius:20px;padding:18px 26px;text-align:center}#chPop b{display:block;font-size:30px;color:var(--acc)}#chPop svg{width:170px;height:208px;display:block}#chPop small{color:var(--mut);font-size:14px}
+.sg b{cursor:pointer}
+.tnote{font-size:96px;font-weight:800;text-align:center;line-height:1;margin:18px 0 4px}
+.tbar{position:relative;height:56px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.tbar::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:3px;margin-left:-1px;background:#1f8a4c;border-radius:2px}
+#tNeedle{position:absolute;top:10px;bottom:10px;width:10px;margin-left:-5px;left:50%;background:var(--acc);border-radius:5px;transition:left .12s}
+.tok #tNeedle{background:#1f8a4c}.tok .tnote{color:#1f8a4c}
+#tHint{text-align:center;font-size:20px;font-weight:700;min-height:1.5em}
+.strs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}.strs span{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 0;font-weight:700}.strs span.on{background:var(--acc2);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -80,11 +99,13 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 190px}
   <div class="brand"><b>Canzoniere</b><small id="sync">Avvio…</small></div>
   <button id="bList" type="button">Canzoni</button>
   <button id="bAdd" type="button" aria-label="Aggiungi canzone">＋</button>
+  <button id="bTune" type="button" aria-label="Accordatore">🎵</button>
   <button id="bHelp" type="button" aria-label="Guida">?</button>
 </header>
 
 <main>
   <section id="head"><div><h1 id="sTitle">—</h1><p id="sArtist"></p></div><button id="bEdit" type="button">Modifica</button></section>
+  <section class="meta hide" id="meta" aria-label="Qualità della canzone"></section>
   <section class="opts" aria-label="Opzioni">
     <div class="opt"><span class="l">Traspositore</span><button class="step" id="trM" type="button" aria-label="Abbassa di un semitono">−</button><button class="step" id="trP" type="button" aria-label="Alza di un semitono">+</button><span class="val" id="trV">0</span></div>
     <div class="opt"><label class="l" for="simp">Semplifica accordi</label><input type="checkbox" class="sw" id="simp"></div>
@@ -151,6 +172,43 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 190px}
   <div class="top"><h2>Canzoni</h2><button class="x" type="button" id="xList" aria-label="Chiudi">✕</button></div>
   <label class="field">Cerca<input id="q" type="search" placeholder="Titolo o artista" autocomplete="off"></label>
   <ul class="list" id="songList"></ul>
+  <div class="adm">
+    <button class="ghost" type="button" id="bIdea">💡 Proponi un'idea per migliorare l'app</button>
+    <button class="ghost hide" type="button" id="bReports">⚑ Segnalazioni e idee ricevute</button>
+    <button class="ghost" type="button" id="bAdmin">🔑 Accesso amministratore</button>
+  </div>
+</div></div>
+
+<div id="repSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Segnala un errore"><div class="pane">
+  <div class="top"><h2>Segnala un errore</h2><button class="x" type="button" id="xRep" aria-label="Chiudi">✕</button></div>
+  <p class="note" id="repSong"></p>
+  <div class="rsn" id="rsn">
+    <label><input type="radio" name="rsn" value="Accordi sbagliati" checked> Accordi sbagliati</label>
+    <label><input type="radio" name="rsn" value="Testo sbagliato"> Testo sbagliato</label>
+    <label><input type="radio" name="rsn" value="Titolo o autore sbagliato"> Titolo o autore sbagliato</label>
+    <label><input type="radio" name="rsn" value="Canzone doppia"> Canzone doppia</label>
+    <label><input type="radio" name="rsn" value="Contenuto non adatto"> Contenuto non adatto</label>
+  </div>
+  <label class="field">Dettagli (facoltativo)<input id="r-note" placeholder="Es. nel ritornello è Lam, non Do" autocomplete="off"></label>
+  <button class="big" type="button" id="rSend">Invia segnalazione</button>
+</div></div>
+
+<div id="ideaSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Proponi un'idea"><div class="pane">
+  <div class="top"><h2>La tua idea</h2><button class="x" type="button" id="xIdea" aria-label="Chiudi">✕</button></div>
+  <p class="note">Il Canzoniere cresce con chi lo usa. Scrivi cosa miglioreresti, cosa ti manca o cosa non funziona: le idee arrivano all'amministratore e le migliori diventano nuove funzioni.</p>
+  <label class="field">La tua idea<textarea id="i-text" style="min-height:30vh;font-family:inherit;white-space:pre-wrap" placeholder="Es. vorrei poter creare una scaletta per la serata"></textarea></label>
+  <button class="big" type="button" id="iSend">Invia l'idea</button>
+</div></div>
+
+<div id="histSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Versioni precedenti"><div class="pane">
+  <div class="top"><h2>Versioni precedenti</h2><button class="x" type="button" id="xHist" aria-label="Chiudi">✕</button></div>
+  <p class="note">Ogni modifica salva la versione di prima. Se qualcuno ha rovinato la canzone, puoi tornare indietro.</p>
+  <ul class="list" id="histList"></ul>
+</div></div>
+
+<div id="admSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Segnalazioni"><div class="pane">
+  <div class="top"><h2>Segnalazioni e idee</h2><button class="x" type="button" id="xAdm" aria-label="Chiudi">✕</button></div>
+  <ul class="list" id="admList"></ul>
 </div></div>
 
 <div id="formSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Canzone"><div class="pane">
@@ -162,6 +220,18 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 190px}
   <button class="big" type="button" id="fSave">Salva</button>
   <button class="ghost del hide" type="button" id="fDel">Elimina canzone</button>
 </div></div>
+
+<div id="tunSheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="Accordatore"><div class="pane" id="tunPane">
+  <div class="top"><h2>Accordatore</h2><button class="x" type="button" id="xTun" aria-label="Chiudi">✕</button></div>
+  <p class="note">Pizzica una corda alla volta vicino al telefono. Quando la barra diventa verde, la corda è intonata.</p>
+  <div class="tnote" id="tNote">—</div>
+  <p class="note" id="tStr" style="text-align:center">&nbsp;</p>
+  <div class="tbar" aria-hidden="true"><span id="tNeedle"></span></div>
+  <p id="tHint" role="status">In ascolto…</p>
+  <div class="strs" aria-label="Corde della chitarra, dalla più grave"><span>Mi</span><span>La</span><span>Re</span><span>Sol</span><span>Si</span><span>Mi</span></div>
+</div></div>
+
+<div id="chPop" class="hide" role="dialog" aria-label="Come si suona l'accordo"><div id="chPopIn"></div></div>
 
 <div id="toast" class="hide" role="status"></div>
 
@@ -289,8 +359,9 @@ e se mi perdo dentro un assolo
 Re7                Sol7  Do
 la luna aspetta il canto mio`};
 
-let shared=LS.get('songs',[]),mine=LS.get('mine',[]),online=false,fs=null,api=null,uid=null;
+let shared=LS.get('songs',[]),mine=LS.get('mine',[]),online=false,fs=null,api=null,uid=null,AU=null,auth=null,isAdmin=false;
 let cur=DEMO,lines=[],lyIdx=[],opt={tr:0,simp:false},fsz=LS.get('fs',0),share=LS.get('share',true),nick=LS.get('nick','');
+let fav=LS.get('fav',[]);
 let mode=LS.get('mode','voce'),playing=false,paused=false,curLine=-1,editing=null;
 const all=()=>[DEMO,...shared,...mine.filter(m=>!shared.some(s=>s.id===m.id))];
 function toast(t,ms=3800){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),ms)}
@@ -333,7 +404,95 @@ function renderChords(){
 }
 function renderOpts(){$('trV').textContent=(opt.tr>0?'+':'')+opt.tr;$('simp').checked=opt.simp;$('fsV').textContent=(fsz>0?'+':'')+fsz;document.documentElement.style.setProperty('--fs',(19+fsz*2)+'px')}
 function renderLyrics(){$('lyr').innerHTML=lines.map(lineHTML).join('');if(curLine>=0)markCur(false)}
-function render(){$('sTitle').textContent=cur.title||'Senza titolo';$('sArtist').textContent=(cur.artist||'')+(cur.by?' · aggiunta da '+cur.by:'');$('demoNote').classList.toggle('hide',!cur.demo);$('bEdit').classList.toggle('hide',!!cur.demo);renderOpts();renderChords();renderLyrics()}
+function render(){$('sTitle').textContent=cur.title||'Senza titolo';$('sArtist').textContent=(cur.artist||'')+(cur.by?' · aggiunta da '+cur.by:'');$('demoNote').classList.toggle('hide',!cur.demo);$('bEdit').classList.toggle('hide',!!cur.demo);renderMeta();renderOpts();renderChords();renderLyrics()}
+
+/* ===== qualità: voti, bollino, segnalazioni, versioni ===== */
+const score=s=>Object.values(s.votes||{}).reduce((a,v)=>a+(v===1?1:v===-1?-1:0),0);
+function renderMeta(){
+  const m=$('meta');if(cur.demo){m.classList.add('hide');return}
+  const fv=`<button class="pill" type="button" data-a="fav" aria-pressed="${fav.includes(cur.id)}">${fav.includes(cur.id)?'★ Preferita':'☆ Preferita'}</button>`;
+  if(cur.local){m.innerHTML=fv;m.classList.remove('hide');return}
+  const vs=Object.values(cur.votes||{}),up=vs.filter(v=>v===1).length,dn=vs.filter(v=>v===-1).length,my=(cur.votes||{})[uid];
+  m.innerHTML=(cur.verified?'<span class="badge">✓ Verificata</span>':'')+fv+
+    `<button class="pill" type="button" data-a="up" aria-pressed="${my===1}" aria-label="Accordi giusti">👍 ${up}</button>`+
+    `<button class="pill" type="button" data-a="dn" aria-pressed="${my===-1}" aria-label="Accordi sbagliati">👎 ${dn}</button>`+
+    `<button class="pill" type="button" data-a="rep">⚑ Segnala</button>`+
+    `<button class="pill" type="button" data-a="hist">🕘 Versioni</button>`+
+    (isAdmin?`<button class="pill" type="button" data-a="ver">${cur.verified?'Togli bollino':'✓ Verifica'}</button>`:'');
+  m.classList.remove('hide');
+}
+function needNet(){if(!fs||!uid||!online){toast('Serve la connessione per questa funzione.');return true}return false}
+async function vote(v){
+  if(needNet())return;
+  const now=(cur.votes||{})[uid]===v?null:v;cur.votes={...(cur.votes||{})};if(now===null)delete cur.votes[uid];else cur.votes[uid]=now;renderMeta();
+  try{await api.updateDoc(api.doc(fs,'songs',cur.id),{['votes.'+uid]:now===null?api.deleteField():now})}catch(e){toast('Voto non salvato. Riprova.')}
+}
+async function setVerified(){
+  if(needNet()||!isAdmin)return;
+  const v=!cur.verified;try{await api.updateDoc(api.doc(fs,'songs',cur.id),{verified:v});cur.verified=v;renderMeta();toast(v?'Bollino «Verificata» assegnato.':'Bollino tolto.')}catch(e){toast('Non riesco a cambiare il bollino.')}
+}
+$('meta').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='fav'){fav=fav.includes(cur.id)?fav.filter(x=>x!==cur.id):[...fav,cur.id];LS.set('fav',fav);renderMeta();return}
+  if(a==='up')vote(1);else if(a==='dn')vote(-1);else if(a==='ver')setVerified();
+  else if(a==='rep'){if(needNet())return;$('repSong').textContent=cur.title+(cur.artist?' · '+cur.artist:'');$('r-note').value='';show('repSheet',true)}
+  else if(a==='hist')openHist()});
+$('xRep').onclick=()=>show('repSheet',false);
+$('rSend').onclick=async()=>{
+  if(needNet())return;const r=document.querySelector('input[name=rsn]:checked');
+  try{await api.addDoc(api.collection(fs,'reports'),{songId:cur.id,title:cur.title,reason:r?r.value:'',note:$('r-note').value.trim().slice(0,500),uid,by:nick.slice(0,60),at:Date.now()});show('repSheet',false);toast('Grazie! La segnalazione arriva all\'amministratore.')}
+  catch(e){toast('Segnalazione non inviata. Riprova.')}
+};
+let hist=[],trashMap={};
+async function openHist(){
+  if(needNet())return;$('histList').innerHTML='<li class="note">Carico…</li>';show('histSheet',true);
+  try{const q=await api.getDocs(api.query(api.collection(fs,'songs',cur.id,'history'),api.orderBy('at','desc'),api.limit(isAdmin?200:20)));
+    hist=q.docs.map(d=>({id:d.id,...d.data()}));
+    $('histList').innerHTML=hist.length?hist.map((h,i)=>`<li><div class="list"><button type="button" disabled><b>${esc(new Date(h.at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'}))}</b><span>${h.by?'versione di '+esc(h.by):''}</span><span class="snip">${esc(String(h.body||'').split('\n').filter(x=>x.trim()).slice(0,4).join('\n'))}</span></button></div><div class="row"><button type="button" data-h="${i}">↩ Ripristina questa</button></div></li>`).join(''):'<li class="note">Nessuna versione precedente: la canzone non è mai stata modificata.</li>';
+  }catch(e){$('histList').innerHTML='<li class="note">Non riesco a caricare le versioni.</li>'}
+}
+$('histList').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tocca ancora per confermare';return}
+  const h=hist[+b.dataset.h];const s={id:cur.id,title:h.title||cur.title,artist:h.artist||'',body:h.body,by:h.by||''};
+  try{await putShared(s,false,cur);show('histSheet',false);openSong({...cur,...s});toast('Versione ripristinata.')}catch(e){toast('Non riesco a ripristinarla.')}
+});
+$('xHist').onclick=()=>show('histSheet',false);
+async function checkAdmin(){
+  if(!fs||!auth||!auth.currentUser||auth.currentUser.isAnonymous){isAdmin=false}
+  else{try{await api.getDoc(api.doc(fs,'meta','admin'));isAdmin=true}catch(e){isAdmin=false}}
+  $('bReports').classList.toggle('hide',!isAdmin);$('bAdmin').textContent=isAdmin?'🔑 Sei l\'amministratore':'🔑 Accesso amministratore';renderMeta();return isAdmin;
+}
+$('bAdmin').onclick=async()=>{
+  if(needNet()||!AU)return;if(isAdmin){toast('Sei già entrato come amministratore.');return}
+  const p=new AU.GoogleAuthProvider();
+  try{await AU.linkWithPopup(auth.currentUser,p)}
+  catch(e){if(/credential-already-in-use|provider-already-linked|email-already-in-use/.test(e.code||''))try{await AU.signInWithPopup(auth,p)}catch(x){toast('Accesso non riuscito.');return}else{toast('Accesso non riuscito.');return}}
+  uid=auth.currentUser.uid;toast(await checkAdmin()?'Benvenuto, amministratore: ora puoi verificare le canzoni e vedere le segnalazioni.':'Questo account non è amministratore.');
+};
+$('bReports').onclick=async()=>{
+  if(needNet()||!isAdmin)return;show('listSheet',false);$('admList').innerHTML='<li class="note">Carico…</li>';show('admSheet',true);
+  try{const q=await api.getDocs(api.query(api.collection(fs,'reports'),api.orderBy('at','desc'),api.limit(50)));
+    const rs=q.docs.map(d=>({id:d.id,col:'reports',...d.data()}));
+    try{const qi=await api.getDocs(api.query(api.collection(fs,'ideas'),api.orderBy('at','desc'),api.limit(50)));qi.docs.forEach(d=>{const v=d.data();rs.push({id:d.id,col:'ideas',title:'💡 Idea',reason:'',note:v.text,by:v.by,at:v.at})})}catch(x){}
+    try{const qt=await api.getDocs(api.query(api.collection(fs,'trash'),api.orderBy('at','desc'),api.limit(50)));qt.docs.forEach(d=>{const v=d.data();rs.push({id:d.id,col:'trash',title:'🗑 Eliminata: '+(v.title||''),reason:v.artist||'',note:'',by:v.by,at:v.at,trash:v})})}catch(x){}
+    trashMap={};rs.forEach(r=>{if(r.trash)trashMap[r.id]=r.trash});
+    rs.sort((a,b)=>b.at-a.at);
+    $('admList').innerHTML=rs.length?rs.map(r=>`<li><div class="list"><button type="button" disabled><b>${esc(r.title||'')}</b><span>${esc(r.reason||'')}${r.note?' — '+esc(r.note):''}</span><span>${r.by?'da '+esc(r.by)+' · ':''}${esc(new Date(r.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}))}</span></button></div><div class="row">${r.songId?`<button type="button" data-open="${esc(r.songId)}">Apri canzone</button>`:''}${r.col==='trash'?`<button type="button" data-restore="${esc(r.id)}">↩ Ripristina</button><button type="button" data-done="${esc(r.id)}" data-col="trash">Elimina per sempre</button>`:`<button type="button" data-done="${esc(r.id)}" data-col="${r.col}">✓ ${r.col==='ideas'?'Letta':'Risolta'}</button>`}</div></li>`).join(''):'<li class="note">Nessuna segnalazione e nessuna idea. 🎉</li>';
+  }catch(e){$('admList').innerHTML='<li class="note">Non riesco a caricare le segnalazioni.</li>'}
+};
+$('admList').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]'),d=e.target.closest('[data-done]');
+  if(o){const s=all().find(x=>x.id===o.dataset.open);if(s){openSong(s);show('admSheet',false);window.scrollTo({top:0})}else toast('Questa canzone non esiste più.')}
+  const rr=e.target.closest('[data-restore]');
+  if(rr){const t=trashMap[rr.dataset.restore];if(!t)return;try{await api.setDoc(api.doc(fs,'songs',t.songId),{title:t.title,artist:t.artist,body:t.body,by:t.by,uid:t.uid,verified:false,updatedAt:Date.now()});await api.deleteDoc(api.doc(fs,'trash',rr.dataset.restore));rr.closest('li').remove();toast('Canzone ripristinata per tutti.')}catch(x){toast('Non riesco a ripristinarla.')}return}
+  if(d){if(d.dataset.col==='trash'&&!d.dataset.sure){d.dataset.sure='1';d.textContent='Tocca ancora: sparisce per sempre';return}try{await api.deleteDoc(api.doc(fs,d.dataset.col||'reports',d.dataset.done));d.closest('li').remove()}catch(x){toast('Non riesco a chiuderla.')}}
+});
+$('xAdm').onclick=()=>show('admSheet',false);
+$('bIdea').onclick=()=>{if(needNet())return;$('i-text').value='';show('listSheet',false);show('ideaSheet',true)};
+$('xIdea').onclick=()=>show('ideaSheet',false);
+$('iSend').onclick=async()=>{
+  const t=$('i-text').value.trim();if(t.length<5){toast('Scrivi qualche parola in più.');return}if(needNet())return;
+  try{await api.addDoc(api.collection(fs,'ideas'),{text:t.slice(0,2000),uid,by:nick.slice(0,60),at:Date.now()});show('ideaSheet',false);toast('Grazie! La tua idea è arrivata.')}catch(e){toast('Idea non inviata. Riprova.')}
+};
 function openSong(s,keep){
   if(!keep)stopPlay();
   cur=s;lines=parse(s.body);lyIdx=lines.map((l,i)=>l.k==='ly'&&l.w.length?i:-1).filter(i=>i>=0);
@@ -374,7 +533,7 @@ function pulse(){
   if(!playing||mode!=='voce')return;
   const now=Date.now(),voice=now-lastVoice<1800,p=lyIdx.indexOf(curLine);
   if(!voice&&now-lastVoice>2000){status(lastVoice?'⏸ Ti aspetto: riparto appena torni a cantare.':'🎤 Ti ascolto: inizia a cantare.');return}
-  status('🎤 Ti seguo'+(durs.length>=2?` · il tuo ritmo: una riga ogni ${(median(durs)/1000).toFixed(1)} s`:''));
+  status('🟢 Ti sento e ti seguo'+(durs.length>=2?` · il tuo ritmo: una riga ogni ${(median(durs)/1000).toFixed(1)} s`:''));
   if(voice&&p<lyIdx.length-1&&guesses<2&&now-lastAdv>median(durs)*1.5)advanceTo(p+1,'guess');
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -434,7 +593,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let last=0,acc=0;
 function tick(t){if(!playing||mode!=='auto')return;if(last&&!paused){acc+=(t-last)/1000*(+$('spd').value);const px=Math.floor(acc);if(px){window.scrollBy(0,px);acc-=px}}last=t;requestAnimationFrame(tick)}
 $('lyr').addEventListener('click',e=>{
-  if(!playing)return;
+  if(!playing){const b=e.target.closest('.sg b');const n=b&&b.textContent.trim();if(n){const sh=chordSet(opt.tr,opt.simp).get(n);if(sh){$('chPopIn').innerHTML=`<b>${esc(n)}</b>${dia(sh)}<small>${isBarre(sh)?'barré · ':''}tocca per chiudere</small>`;$('chPop').classList.remove('hide')}}return}
   if(mode==='auto'){paused=!paused;status();return}
   const ln=e.target.closest('.ln.ly');
   if(mode==='voce'&&ln){curLine=+ln.dataset.i;lastAdv=Date.now();guesses=0;consumed=finals.length+interim.length;markCur();return}
@@ -443,6 +602,47 @@ $('lyr').addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(!playing||e.target.closest('input,textarea'))return;if(e.key==='ArrowDown'){e.preventDefault();goLy(1)}if(e.key==='ArrowUp'){e.preventDefault();goLy(-1)}if(e.key===' '&&mode==='auto'){e.preventDefault();paused=!paused;status()}});
 $('play').onclick=()=>playing?stopPlay():startPlay();
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const was=playing;if(was)stopPlay();setMode(b.dataset.m);if(was)startPlay()});
+
+$('chPop').onclick=()=>$('chPop').classList.add('hide');
+document.querySelectorAll('#chords').forEach(c=>c.addEventListener('click',e=>{const k=e.target.closest('.ch');if(!k)return;$('chPopIn').innerHTML=k.innerHTML.replace('<small>','<small>tocca per chiudere · ');$('chPop').classList.remove('hide')}));
+
+/* ===== accordatore ===== */
+const GSTR=[40,45,50,55,59,64],GNAME=['Mi basso · 6ª corda','La · 5ª corda','Re · 4ª corda','Sol · 3ª corda','Si · 2ª corda','Mi cantino · 1ª corda'];
+let tun=null;
+function pitch(b,sr){
+  const n=b.length;let rms=0;for(let i=0;i<n;i++)rms+=b[i]*b[i];if(Math.sqrt(rms/n)<0.012)return -1;
+  const maxLag=Math.min(n>>1,Math.floor(sr/65)),c=new Float32Array(maxLag+2);
+  for(let l=0;l<maxLag+2;l++){let s=0;for(let j=0;j<n-l;j++)s+=b[j]*b[j+l];c[l]=s}
+  let d=0;while(d<maxLag&&c[d]>c[d+1])d++;let mx=-1,mp=-1;for(let i=Math.max(d,Math.floor(sr/1100));i<=maxLag;i++)if(c[i]>mx){mx=c[i];mp=i}
+  if(mp<1||mx<c[0]*0.5)return -1;
+  const a=c[mp-1],m=c[mp],z=c[mp+1],A=(a+z-2*m)/2,B=(z-a)/2;return sr/(A?mp-B/(2*A):mp);
+}
+async function tunerOn(){
+  stopPlay();$('tNote').textContent='—';$('tHint').textContent='In ascolto…';$('tStr').innerHTML='&nbsp;';
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);
+    tun={st,ac,an,buf:new Float32Array(2048),t:0,h:[]};tick2();
+  }catch(e){$('tHint').textContent='Serve il permesso del microfono.'}
+}
+function tick2(){
+  if(!tun)return;tun.t=setTimeout(tick2,90);
+  tun.an.getFloatTimeDomainData(tun.buf);const f=pitch(tun.buf,tun.ac.sampleRate);
+  if(f<60||f>1100){return}
+  tun.h.push(f);if(tun.h.length>5)tun.h.shift();const fm=[...tun.h].sort((a,b)=>a-b)[tun.h.length>>1];
+  const mid=12*Math.log2(fm/440)+69,nr=Math.round(mid),ct=Math.round((mid-nr)*100);
+  let si=0;GSTR.forEach((g,i)=>{if(Math.abs(mid-g)<Math.abs(mid-GSTR[si]))si=i});
+  const sc=Math.round((mid-GSTR[si])*100),near=Math.abs(sc)<=150,cents=near?sc:ct;
+  $('tNote').textContent=near?IT[GSTR[si]%12]:IT[md(nr)];
+  $('tStr').textContent=near?GNAME[si]:'';
+  document.querySelectorAll('.strs span').forEach((e,i)=>e.classList.toggle('on',near&&i===si));
+  $('tNeedle').style.left=(50+Math.max(-48,Math.min(48,cents/2)))+'%';
+  const ok=Math.abs(cents)<=5;$('tunPane').classList.toggle('tok',ok);
+  $('tHint').textContent=ok?'✓ Intonata':cents<0?'Troppo bassa: gira la chiave per tenderla':'Troppo alta: gira la chiave per allentarla';
+}
+function tunerOff(){if(!tun)return;clearTimeout(tun.t);tun.st.getTracks().forEach(t=>t.stop());try{tun.ac.close()}catch(e){}tun=null}
+$('bTune').onclick=()=>{show('tunSheet',true);tunerOn()};
+$('xTun').onclick=()=>{tunerOff();show('tunSheet',false)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tunerOff()});
 
 /* ===== opzioni ===== */
 const reOpt=()=>{saveOpt();renderOpts();renderChords();renderLyrics()};
@@ -455,8 +655,11 @@ $('fsP').onclick=()=>{fsz=Math.min(8,fsz+1);LS.set('fs',fsz);renderOpts()};
 /* ===== elenco e modulo ===== */
 const show=(id,on)=>{$(id).classList.toggle('hide',!on);document.body.style.overflow=on?'hidden':''};
 function renderList(){
-  const q=norm($('q').value).join(' '),items=all().filter(s=>!q||norm((s.title||'')+' '+(s.artist||'')).join(' ').includes(q)).sort((a,b)=>a.demo?-1:b.demo?1:String(a.title).localeCompare(String(b.title),'it'));
-  $('songList').innerHTML=items.length?items.map(s=>`<li><button type="button" data-id="${esc(s.id)}"><b>${esc(s.title||'Senza titolo')}</b><span>${esc(s.artist||'')}${s.by?' · '+esc(s.by):''}${s.local?' · solo su questo telefono':''}${s.pend?' · da sincronizzare':''}</span></button></li>`).join(''):'<li class="note">Nessuna canzone trovata.</li>';
+  const key=s=>norm(s.title||'').join(' ');
+  const q=norm($('q').value).join(' '),items=all().filter(s=>!q||norm((s.title||'')+' '+(s.artist||'')).join(' ').includes(q)).sort((a,b)=>a.demo?-1:b.demo?1:(fav.includes(b.id)?1:0)-(fav.includes(a.id)?1:0)||String(a.title).localeCompare(String(b.title),'it')||(b.verified?1:0)-(a.verified?1:0)||score(b)-score(a));
+  const cnt={};items.forEach(s=>{const k=key(s);cnt[k]=(cnt[k]||0)+1});const seen={};
+  $('songList').innerHTML=items.length?items.map(s=>{const k=key(s),n=cnt[k],i=seen[k]=(seen[k]||0)+1,sc=score(s);
+    return `<li><button type="button" data-id="${esc(s.id)}"><b>${fav.includes(s.id)?'★ ':''}${s.verified?'✓ ':''}${esc(s.title||'Senza titolo')}</b><span>${esc(s.artist||'')}${s.by?' · '+esc(s.by):''}${n>1?` · versione ${i} di ${n}`:''}${sc?` · 👍 ${sc>0?'+':''}${sc}`:''}${s.local?' · solo su questo telefono':''}${s.pend?' · da sincronizzare':''}</span></button></li>`}).join(''):'<li class="note">Nessuna canzone trovata.</li>';
 }
 $('bList').onclick=()=>{renderList();show('listSheet',true)};
 $('xList').onclick=()=>show('listSheet',false);
@@ -468,9 +671,14 @@ $('bEdit').onclick=()=>openForm(cur);
 $('xForm').onclick=()=>show('formSheet',false);
 const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function keepMine(s){mine=mine.filter(m=>m.id!==s.id);mine.push(s);LS.set('mine',mine)}
-async function putShared(s,isNew){
+async function putShared(s,isNew,prev){
   const data={title:s.title.slice(0,200),artist:(s.artist||'').slice(0,200),body:s.body.slice(0,40000),by:(s.by||nick||'').slice(0,60),updatedAt:Date.now()};
-  if(isNew)data.uid=uid;
+  if(isNew){data.uid=uid;data.verified=false}
+  else if(prev){
+    const same=prev.body===data.body&&prev.title===data.title;
+    data.verified=isAdmin?!!prev.verified:(same?!!prev.verified:false);
+    if(!same)await api.addDoc(api.collection(fs,'songs',s.id,'history'),{title:prev.title||'',artist:prev.artist||'',body:prev.body||'',by:prev.by||'',at:Date.now(),uid});
+  }
   await api.setDoc(api.doc(fs,'songs',s.id),data,{merge:true});
 }
 $('fSave').onclick=async()=>{
@@ -480,9 +688,11 @@ $('fSave').onclick=async()=>{
   const s={id:editing?editing.id:newId(),title,artist:$('f-artist').value.trim(),body,by:editing&&editing.by?editing.by:nick};
   if(share||!isNew){
     if(fs&&uid){
-      putShared(s,isNew).catch(()=>toast('Non sono riuscito a salvarla per tutti. Riprova più tardi.'));
+      const prev=isNew?null:editing;
+      putShared(s,isNew,prev).catch(()=>toast('Non sono riuscito a salvarla per tutti. Riprova più tardi.'));
+      if(prev){s.votes=prev.votes;s.verified=isAdmin?prev.verified:(prev.body===s.body&&prev.title===s.title?prev.verified:false)}
       mine=mine.filter(m=>m.id!==s.id);LS.set('mine',mine);shared=shared.filter(x=>x.id!==s.id).concat(s);
-      toast(online?'Salvata: la vedono subito tutti gli amici.':'Salvata. Sei offline: la condivido appena torna la rete.');
+      toast(prev&&prev.verified&&!s.verified?'Salvata. La modifica toglie il bollino «Verificata» finché non viene ricontrollata.':online?'Salvata: la vedono subito tutti gli amici.':'Salvata. Sei offline: la condivido appena torna la rete.');
     }else{keepMine({...s,local:true,pend:true});toast('Salvata sul telefono: la condivido appena posso collegarmi.')}
   }else{keepMine({...s,local:true});toast('Salvata solo su questo telefono.')}
   show('formSheet',false);openSong(all().find(x=>x.id===s.id)||s);setSync();
@@ -492,7 +702,7 @@ $('fDel').onclick=async()=>{
   const s=editing;
   if(s.local){mine=mine.filter(m=>m.id!==s.id);LS.set('mine',mine)}
   else{if(!fs){toast('Per eliminarla per tutti serve la connessione.');return}
-    try{await api.deleteDoc(api.doc(fs,'songs',s.id));shared=shared.filter(x=>x.id!==s.id)}catch(e){toast('Può eliminarla solo chi l\'ha aggiunta.');return}}
+    try{await api.deleteDoc(api.doc(fs,'songs',s.id));shared=shared.filter(x=>x.id!==s.id);api.addDoc(api.collection(fs,'trash'),{songId:s.id,title:s.title||'',artist:s.artist||'',body:s.body||'',by:s.by||'',uid,at:Date.now()}).catch(()=>{})}catch(e){toast('Può eliminarla solo chi l\'ha aggiunta.');return}}
   show('formSheet',false);openSong(DEMO);setSync();toast('Canzone eliminata.');
 };
 
@@ -503,19 +713,18 @@ async function connect(){
     const [A,F,U]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
     const app=A.initializeApp(FB);
     try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
-    api=F;const auth=U.getAuth(app);
-    U.onAuthStateChanged(auth,u=>{if(u&&!uid){uid=u.uid;listen()}});
-    U.signInAnonymously(auth).catch(()=>{});
+    api=F;AU=U;auth=U.getAuth(app);let first=true;
+    U.onAuthStateChanged(auth,u=>{if(!u){U.signInAnonymously(auth).catch(()=>{});return}uid=u.uid;if(first){first=false;listen()}checkAdmin()});
   }catch(e){online=false;setSync();info3('<span class="warn">Non raggiungibili adesso.</span> Le scarico appena c\'è rete.')}
 }
 function info3(h){if($('i3'))$('i3').innerHTML=h}
 function listen(){
   api.onSnapshot(api.collection(fs,'songs'),{includeMetadataChanges:true},snap=>{
     online=!snap.metadata.fromCache;
-    const arr=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,title:String(v.title||''),artist:String(v.artist||''),body:String(v.body||''),by:String(v.by||'')}}).filter(s=>s.title&&s.body);
+    const arr=snap.docs.map(d=>{const v=d.data()||{};return {id:d.id,title:String(v.title||''),artist:String(v.artist||''),body:String(v.body||''),by:String(v.by||''),votes:(v.votes&&typeof v.votes==='object')?v.votes:{},verified:v.verified===true}}).filter(s=>s.title&&s.body);
     if(snap.metadata.fromCache&&!arr.length&&shared.length){setSync();return}
     shared=arr;LS.set('songs',arr);setSync();flush();
-    if(!cur.demo&&!cur.local){const s=shared.find(x=>x.id===cur.id);if(s&&s.body!==cur.body)openSong(s,playing)}
+    if(!cur.demo&&!cur.local){const s=shared.find(x=>x.id===cur.id);if(s&&s.body!==cur.body)openSong(s,playing);else if(s){cur={...cur,votes:s.votes,verified:s.verified,title:s.title,artist:s.artist,by:s.by};renderMeta()}}
     if(!$('listSheet').classList.contains('hide'))renderList();
     info3(`<span class="ok">✓</span> ${arr.length} ${arr.length===1?'canzone salvata':'canzoni salvate'} sul telefono. Si aggiornano da sole.`);
   },()=>{online=false;setSync()});
